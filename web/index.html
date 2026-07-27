@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>net-twin · 人话版本机体检</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <script src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo">◈</span>
+      <div>
+        <h1>net-twin</h1>
+        <p class="sub">用人话看：这台电脑对外开了啥、要不要管</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="btnQuick" class="btn ghost" title="只看本机">刷新本机</button>
+      <button id="btnFull" class="btn primary">完整扫描（含局域网）</button>
+    </div>
+  </header>
+
+  <section class="status-bar" id="statusBar">
+    <span id="statusText">就绪 — 点「刷新本机」或「完整扫描」</span>
+    <span id="statusMeta"></span>
+  </section>
+
+  <!-- 人话主区 -->
+  <section class="plain-hero" id="plainHero">
+    <div class="empty-hint">还没有结果。点右上角开始扫描。</div>
+  </section>
+
+  <section class="plain-minute" id="plainMinute" hidden></section>
+
+  <section class="plain-legend" id="plainLegend" hidden></section>
+
+  <section class="findings" id="findings"></section>
+
+  <section class="exposed-strip" id="exposedStrip" hidden></section>
+
+  <!-- 详细数据折叠 -->
+  <details class="details-block" id="detailsBlock">
+    <summary>详细数据（拓扑图 / 端口表 / 进程 / 出网 …）</summary>
+
+    <section class="kpi" id="kpi"></section>
+
+    <div class="layout">
+      <div class="graph-wrap panel">
+        <div class="panel-head">
+          <h2>关系简图</h2>
+          <label class="chk"><input type="checkbox" id="chkPhysics" checked /> 力学布局</label>
+        </div>
+        <div id="graph"></div>
+        <div id="nodeDetail" class="node-detail hidden"></div>
+      </div>
+
+      <div class="side">
+        <div class="panel tabs-panel">
+          <div class="tabs">
+            <button class="tab active" data-tab="listen">端口列表</button>
+            <button class="tab" data-tab="proc">进程</button>
+            <button class="tab" data-tab="out">出网</button>
+            <button class="tab" data-tab="lan">局域网</button>
+            <button class="tab" data-tab="extra">共享/打印/Docker</button>
+          </div>
+          <div class="tab-body">
+            <div id="tab-listen" class="tab-pane active"></div>
+            <div id="tab-proc" class="tab-pane"></div>
+            <div id="tab-out" class="tab-pane"></div>
+            <div id="tab-lan" class="tab-pane"></div>
+            <div id="tab-extra" class="tab-pane"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <footer class="foot">
+    结论仅供本机自检参考 · 默认只在 127.0.0.1 打开页面 · 不是杀毒软件
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
