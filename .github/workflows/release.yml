@@ -1,0 +1,71 @@
+name: Build & Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Optional tag name for release (e.g. v0.1.0). Empty = build only."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          python -m pip install -U pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Build with PyInstaller
+        shell: pwsh
+        run: .\scripts\build.ps1
+
+      - name: Pack portable zip
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "dist\net-twin.exe")) { throw "missing dist\net-twin.exe" }
+          New-Item -ItemType Directory -Force -Path "dist\pack" | Out-Null
+          Copy-Item "dist\net-twin.exe" "dist\pack\net-twin.exe"
+          if (Test-Path "README.md") { Copy-Item "README.md" "dist\pack\README.md" }
+          Compress-Archive -Path "dist\pack\*" -DestinationPath "dist\net-twin-windows-x64.zip" -Force
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: net-twin-windows
+          path: |
+            dist/net-twin.exe
+            dist/net-twin-windows-x64.zip
+          if-no-files-found: error
+
+      - name: Create GitHub Release
+        if: >-
+          startsWith(github.ref, 'refs/tags/v') ||
+          (github.event_name == 'workflow_dispatch' && inputs.tag != '')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          name: Release ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          files: |
+            dist/net-twin.exe
+            dist/net-twin-windows-x64.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
